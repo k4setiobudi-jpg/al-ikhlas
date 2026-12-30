@@ -10,6 +10,7 @@ export default function ContactForm() {
     email: "",
     subject: "",
     message: "",
+    botcheck: false,
   });
 
   const [loading, setLoading] = useState(false);
@@ -24,27 +25,81 @@ export default function ContactForm() {
     if (error) setError("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const subject = formData.subject.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !subject || !message) {
       setError("Semua kolom formulir harus diisi.");
+      return;
+    }
+
+    // Honeypot anti-spam check
+    if (formData.botcheck) {
+      return;
+    }
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      setError(
+        "Layanan pengiriman pesan belum dikonfigurasi. Silakan hubungi pengurus via WhatsApp."
+      );
       return;
     }
 
     setLoading(true);
     setError("");
 
-    // Simulate sending message
-    setTimeout(() => {
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name,
+          email,
+          subject: `[Website ${musholaData.name}] ${subject}`,
+          from_name: `Website ${musholaData.name}`,
+          message,
+          botcheck: "",
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setSuccess(true);
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: "",
+          botcheck: false,
+        });
+
+        // Auto close success notification after 5 seconds
+        setTimeout(() => {
+          setSuccess(false);
+        }, 5000);
+      } else {
+        setError(
+          result.message ||
+            "Gagal mengirim pesan. Silakan coba lagi atau hubungi via WhatsApp."
+        );
+      }
+    } catch {
+      setError(
+        "Terjadi gangguan koneksi saat mengirim pesan. Silakan coba lagi atau hubungi via WhatsApp."
+      );
+    } finally {
       setLoading(false);
-      setSuccess(true);
-      setFormData({ name: "", email: "", subject: "", message: "" });
-      
-      // Auto close success notification after 5 seconds
-      setTimeout(() => {
-        setSuccess(false);
-      }, 5000);
-    }, 1500);
+    }
   };
 
   // WhatsApp link generator with pre-filled text template
@@ -77,6 +132,18 @@ export default function ContactForm() {
       </h3>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <input
+          type="checkbox"
+          name="botcheck"
+          checked={formData.botcheck}
+          onChange={(e) =>
+            setFormData((prev) => ({ ...prev, botcheck: e.target.checked }))
+          }
+          className="hidden"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+        />
         {error && (
           <div className="flex items-center space-x-2 bg-red-50 border border-red-100 text-red-700 p-4 rounded-xl text-xs font-semibold">
             <AlertCircle className="w-4.5 h-4.5 shrink-0" />
