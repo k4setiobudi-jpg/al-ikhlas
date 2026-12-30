@@ -238,8 +238,9 @@ export const musholaData: MusholaConfig = {
       role: "Koordinator Sarana dan Prasarana"
     },
     {
-      name: "Bambang Eko",
-      role: "Koordinator Sosial dan Humas"
+      name: "Rudito",
+      role: "Koordinator Sosial dan Humas",
+      photo: "/image/rudito.webp"
     },
     {
       name: "Lasjan",
