@@ -225,7 +225,8 @@ export const musholaData: MusholaConfig = {
     },
     {
       name: "Nurhudi",
-      role: "Bendahara"
+      role: "Bendahara",
+      photo: "/image/nurhudi.webp"
     },
     {
       name: "Nanang Ari Utomo",
