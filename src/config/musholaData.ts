@@ -352,27 +352,27 @@ export const musholaData: MusholaConfig = {
   agendas: [
     {
       id: "agd-1",
-      title: "Tabligh Akbar Menyambut Maulid Nabi 1448 H",
-      date: "Minggu, 13 September 2026",
-      time: "08.00 WIB - Selesai",
-      location: "Ruang Sholat Utama & Halaman Mushola",
-      description: "Penceramah tamu: KH. Anwar Zahid dari Bojonegoro. Diharapkan kehadiran segenap warga Sukamaju."
+      title: "Safari Remaja Islam 1448 H",
+      date: "Minggu, 10 Januari 2027",
+      time: "06.00 WIB - Selesai",
+      location: "Halaman Mushola",
+      description: "Cetak generasi Qur'ani berprestasi! Ikuti lomba sholat, adzan, berwudhu, mewarnai kaligrafi, dan aneka lomba seru lainnya."
     },
     {
       id: "agd-2",
-      title: "Penyaluran Santunan Bulanan Anak Yatim",
-      date: "Jumat, 04 September 2026",
-      time: "Ba'da Sholat Jumat (13.00 WIB)",
-      location: "Teras Mushola Al-Ikhlas",
-      description: "Penyaluran dana santunan bulanan dan perlengkapan sekolah untuk 35 anak yatim binaan pengurus."
+      title: "Kerja Bakti Kebersihan Mushola",
+      date: "Minggu, 31 Januari 2027",
+      time: "08.00 WIB - Selesai",
+      location: "Mushola",
+      description: "Bersama kita ciptakan mushola yang bersih, asri, dan nyaman untuk beribadah. Yuk, hadir dan bawa semangat gotong royong!"
     },
     {
       id: "agd-3",
-      title: "Kerja Bakti Akbar Pembersihan Halaman",
-      date: "Ahad, 06 September 2026",
-      time: "07.30 - 11.00 WIB",
-      location: "Area Sekitar Mushola",
-      description: "Kerja bakti bersama warga untuk membersihkan saluran air, halaman sekitar, dan penataan area wudhu."
+      title: "Al-Ikhlas Berbagi",
+      date: "Selasa, 23 Februari 2027",
+      time: "20.00 WIB - Selesai",
+      location: "Mushola",
+      description: "Saatnya menebar senyum dan keberkahan! Mari berbagi kebahagiaan bersama sesama demi mempererat ukhuwah dan kepedulian warga."
     }
   ]
 };
