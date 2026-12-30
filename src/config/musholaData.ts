@@ -108,7 +108,7 @@ export const musholaData: MusholaConfig = {
   name: "Mushola Al-Ikhlas",
   tagline: "Menebar Sunnah, Membina Umat, Meraih Ridho Allah",
   address: "Jl. Pucang Argo Timur RT.10 | RW.25, Kelurahan Batursari, Kecamatan Mranggen, Kab. Demak 59567",
-  googleMapUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.0270146033877!2d106.82479417482933!3d-6.260155093728476!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f3d1b64a2a1b%3A0xa126b64f9bf19d6a!2sMasjid%20Istiqlal!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid",
+  googleMapUrl: "https://maps.google.com/maps?q=-7.044537,110.494266&hl=id&z=18&output=embed",
   phone: "+62 895-0434-5020",
   whatsappNumber: "6289504345020",
   email: "mushola.alikhlas.pucangargotimur@gmail.com",
