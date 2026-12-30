@@ -216,7 +216,7 @@ export const musholaData: MusholaConfig = {
     {
       name: "Setio Budiono",
       role: "Ketua",
-      photo: "/image/ketua.webp"
+      photo: "/image/setio.webp"
     },
     {
       name: "Handoyo Widyatmoko",
@@ -330,10 +330,24 @@ export const musholaData: MusholaConfig = {
     },
     {
       id: "gal-4",
-      title: "Peringatan Tahun Baru Islam 1448 H",
+      title: "Kekhusyukan Sholat Idul Adha 2026: Barisan Jamaah Putra di Pagi yang Teduh",
       category: "PHBI",
-      imageUrl: "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?w=800&auto=format&fit=crop&q=80",
-      date: "19 Juli 2026"
+      imageUrl: "/image/ida1.webp",
+      date: "27 Mei 2026"
+    },
+    {
+      id: "gal-7",
+      title: "Antusiasme Jamaah Putri & Anak-Anak Menyambut Idul Adha 2026 Penuh Berkah",
+      category: "PHBI",
+      imageUrl: "/image/ida2.webp",
+      date: "27 Mei 2026"
+    },
+    {
+      id: "gal-8",
+      title: "Khutbah Idul Adha 2026: Meneladani Keikhlasan & Mempererat Ukhuwah Warga",
+      category: "PHBI",
+      imageUrl: "/image/ida3.webp",
+      date: "27 Mei 2026"
     },
     {
       id: "gal-5",
