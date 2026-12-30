@@ -2,12 +2,63 @@
 
 import { useEffect, useState } from "react";
 import { Clock, Volume2 } from "lucide-react";
-import { musholaData } from "@/config/musholaData";
+import { musholaData, type PrayerTimes } from "@/config/musholaData";
+
+const SEMARANG_CITY_ID_V3 = "74db120f0a8e5646ef5a30154e9f6deb";
+const SEMARANG_CITY_ID_V2 = "1433";
+const CACHE_KEY = "mushola_prayer_times_semarang";
+const TIME_PATTERN = /^\d{2}:\d{2}$/;
+
+interface MyQuranJadwal {
+  subuh?: string;
+  terbit?: string;
+  dzuhur?: string;
+  ashar?: string;
+  maghrib?: string;
+  isya?: string;
+}
+
+const getJakartaDateKey = (date: Date): string => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const year = parts.find((p) => p.type === "year")?.value;
+  const month = parts.find((p) => p.type === "month")?.value;
+  const day = parts.find((p) => p.type === "day")?.value;
+  return `${year}-${month}-${day}`;
+};
+
+const isValidPrayerTimes = (times: unknown): times is PrayerTimes => {
+  if (!times || typeof times !== "object") return false;
+  const candidate = times as Record<string, unknown>;
+  const keys: (keyof PrayerTimes)[] = ["Subuh", "Syuruq", "Dzuhur", "Ashar", "Maghrib", "Isya"];
+  return keys.every((key) => typeof candidate[key] === "string" && TIME_PATTERN.test(candidate[key]));
+};
+
+const mapJadwalToPrayerTimes = (jadwal?: MyQuranJadwal): PrayerTimes | null => {
+  if (!jadwal) return null;
+  const candidate: PrayerTimes = {
+    Subuh: jadwal.subuh ?? "",
+    Syuruq: jadwal.terbit ?? "",
+    Dzuhur: jadwal.dzuhur ?? "",
+    Ashar: jadwal.ashar ?? "",
+    Maghrib: jadwal.maghrib ?? "",
+    Isya: jadwal.isya ?? "",
+  };
+  return isValidPrayerTimes(candidate) ? candidate : null;
+};
 
 export default function LivePrayerTimes() {
   const [time, setTime] = useState<Date | null>(null);
+  const [prayerTimes, setPrayerTimes] = useState<PrayerTimes>(musholaData.prayerTimes);
+  const [dataSource, setDataSource] = useState<"live" | "fallback">("fallback");
   const [nextPrayer, setNextPrayer] = useState<{ name: string; countdown: string } | null>(null);
   const [activePrayer, setActivePrayer] = useState<string>("");
+
+  const dateKey = time ? getJakartaDateKey(time) : null;
 
   useEffect(() => {
     setTime(new Date());
@@ -18,47 +69,99 @@ export default function LivePrayerTimes() {
   }, []);
 
   useEffect(() => {
-    if (!time) return;
+    if (!dateKey) return;
 
-    const parsePrayerTime = (prayerName: string, timeStr: string) => {
-      const [hours, minutes] = timeStr.split(":").map(Number);
-      const prayerDate = new Date(time);
-      prayerDate.setHours(hours, minutes, 0, 0);
-      return prayerDate;
+    try {
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw) as { date?: string; times?: unknown };
+        if (cached.date === dateKey && isValidPrayerTimes(cached.times)) {
+          setPrayerTimes(cached.times);
+          setDataSource("live");
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage errors (e.g., private browsing)
+    }
+
+    const controller = new AbortController();
+
+    const saveAndApply = (parsed: PrayerTimes) => {
+      if (controller.signal.aborted) return;
+      setPrayerTimes(parsed);
+      setDataSource("live");
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ date: dateKey, times: parsed }));
+      } catch {
+        // Ignore storage errors
+      }
     };
 
-    const prayers = Object.entries(musholaData.prayerTimes).map(([name, timeStr]) => {
-      let targetDate = parsePrayerTime(name, timeStr);
+    const fetchFromV3 = async (): Promise<PrayerTimes | null> => {
+      const res = await fetch(
+        `https://api.myquran.com/v3/sholat/jadwal/${SEMARANG_CITY_ID_V3}/${dateKey}`,
+        { signal: controller.signal }
+      );
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        status?: boolean;
+        data?: { jadwal?: Record<string, MyQuranJadwal> };
+      };
+      return json.status ? mapJadwalToPrayerTimes(json.data?.jadwal?.[dateKey]) : null;
+    };
+
+    const fetchFromV2 = async (): Promise<PrayerTimes | null> => {
+      const res = await fetch(
+        `https://api.myquran.com/v2/sholat/jadwal/${SEMARANG_CITY_ID_V2}/${dateKey}`,
+        { signal: controller.signal }
+      );
+      if (!res.ok) return null;
+      const json = (await res.json()) as {
+        status?: boolean;
+        data?: { jadwal?: MyQuranJadwal };
+      };
+      return json.status ? mapJadwalToPrayerTimes(json.data?.jadwal) : null;
+    };
+
+    const fetchPrayerTimes = async () => {
+      for (const fetcher of [fetchFromV3, fetchFromV2]) {
+        try {
+          const parsed = await fetcher();
+          if (parsed) {
+            saveAndApply(parsed);
+            return;
+          }
+        } catch (err) {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+        }
+      }
+    };
+
+    fetchPrayerTimes();
+
+    return () => controller.abort();
+  }, [dateKey]);
+
+  useEffect(() => {
+    if (!time || !dateKey) return;
+
+    const parsePrayerTime = (timeStr: string) => new Date(`${dateKey}T${timeStr}:00+07:00`);
+
+    const prayers = Object.entries(prayerTimes).map(([name, timeStr]) => {
+      let targetDate = parsePrayerTime(timeStr);
       // If the target time has passed for today, set it to tomorrow
       if (targetDate.getTime() <= time.getTime()) {
         targetDate = new Date(targetDate.getTime() + 24 * 60 * 60 * 1000);
       }
-      return { name, targetDate, originalTime: timeStr };
+      return { name, targetDate };
     });
 
     // Find the next upcoming prayer (smallest difference)
     prayers.sort((a, b) => a.targetDate.getTime() - b.targetDate.getTime());
     const upcoming = prayers[0];
 
-    // Determine the current active prayer phase
-    // Active prayer is the one that has occurred but the next one hasn't yet.
-    // To find it, find which prayer has the largest date that is <= current time today.
-    const todayPrayers = Object.entries(musholaData.prayerTimes).map(([name, timeStr]) => {
-      const targetDate = parsePrayerTime(name, timeStr);
-      return { name, targetDate };
-    });
-    
-    // Sort descending
-    todayPrayers.sort((a, b) => b.targetDate.getTime() - a.targetDate.getTime());
-    
-    // Find first one that has already started today
-    let currentActive = todayPrayers.find((p) => p.targetDate.getTime() <= time.getTime());
-    if (!currentActive) {
-      // If none has started today, then Isya yesterday is active
-      currentActive = todayPrayers.find((p) => p.name === "Isya") || todayPrayers[0];
-    }
-    
-    setActivePrayer(upcoming.name); // We will highlight the next upcoming prayer as requested ("auto-highlighting for the next upcoming prayer")
+    setActivePrayer(upcoming.name); // Highlight the next upcoming prayer
 
     // Calculate countdown string
     const diff = upcoming.targetDate.getTime() - time.getTime();
@@ -72,9 +175,9 @@ export default function LivePrayerTimes() {
       name: upcoming.name,
       countdown: countdownStr,
     });
-  }, [time]);
+  }, [time, dateKey, prayerTimes]);
 
-  // Formatted date
+  // Formatted date in WIB (Asia/Jakarta)
   const getFormattedDate = () => {
     if (!time) return "...";
     return time.toLocaleDateString("id-ID", {
@@ -82,6 +185,7 @@ export default function LivePrayerTimes() {
       year: "numeric",
       month: "long",
       day: "numeric",
+      timeZone: "Asia/Jakarta",
     });
   };
 
@@ -92,14 +196,22 @@ export default function LivePrayerTimes() {
       minute: "2-digit",
       second: "2-digit",
       hour12: false,
+      timeZone: "Asia/Jakarta",
     });
   };
 
-
-  
-  // Hardcoded or simple dynamic Hijri representation for authenticity
   const getHijriDate = () => {
-    return "13 Rabi'ul Awwal 1448 H";
+    if (!time) return "...";
+    try {
+      return new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+      }).format(time);
+    } catch {
+      return "21 Rajab 1448 H";
+    }
   };
 
   return (
@@ -146,7 +258,7 @@ export default function LivePrayerTimes() {
 
         {/* Prayer Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {Object.entries(musholaData.prayerTimes).map(([name, timeStr]) => {
+          {Object.entries(prayerTimes).map(([name, timeStr]) => {
             const isUpcoming = activePrayer === name;
             return (
               <div
@@ -175,6 +287,20 @@ export default function LivePrayerTimes() {
               </div>
             );
           })}
+        </div>
+
+        {/* Source attribution */}
+        <div className="mt-5 flex items-center justify-center md:justify-end gap-1.5 text-[11px] text-slate-400 font-medium">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              dataSource === "live" ? "bg-emerald-500" : "bg-amber-400"
+            }`}
+          />
+          <span>
+            {dataSource === "live"
+              ? "Tersinkronisasi otomatis — Bimas Islam Kemenag RI (via MyQuran API)"
+              : "Menampilkan jadwal cadangan — Bimas Islam Kemenag RI"}
+          </span>
         </div>
       </div>
     </div>

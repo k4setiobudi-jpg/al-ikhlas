@@ -118,12 +118,12 @@ export const musholaData: MusholaConfig = {
     facebook: "https://facebook.com/musholaalikhlas"
   },
   prayerTimes: {
-    Subuh: "04:29",
-    Syuruq: "05:46",
-    Dzuhur: "11:47",
-    Ashar: "15:06",
-    Maghrib: "17:44",
-    Isya: "18:54"
+    Subuh: "04:02",
+    Syuruq: "05:22",
+    Dzuhur: "11:44",
+    Ashar: "15:10",
+    Maghrib: "18:00",
+    Isya: "19:15"
   },
   programs: [
     {
