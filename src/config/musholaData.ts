@@ -200,7 +200,8 @@ export const musholaData: MusholaConfig = {
   dkmList: [
     {
       name: "Ajib Setyo",
-      role: "Pembina"
+      role: "Pembina",
+      photo: "/image/ajib.webp"
     },
     {
       name: "Karno",
@@ -209,7 +210,8 @@ export const musholaData: MusholaConfig = {
     },
     {
       name: "Retno Wahyudiyanto",
-      role: "Penasehat (Ketua RW.25)"
+      role: "Penasehat (Ketua RW.25)",
+      photo: "/image/retno.webp"
     },
     {
       name: "Setio Budiono",
