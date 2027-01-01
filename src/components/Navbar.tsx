@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, Heart, MessageSquare } from "lucide-react";
 import { musholaData } from "@/config/musholaData";
@@ -42,23 +43,15 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Logo Section */}
-            <Link href="/" className="flex items-center space-x-2 group">
-              <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/30 group-hover:scale-105 transition-transform duration-300">
-                {/* Crescent Moon and Star SVG */}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-5 h-5"
-                >
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                  <polygon points="12 2 13 5 16 5 14 7 15 10 12 8 9 10 10 7 8 5 11 5 12 2" className="fill-amber-400 stroke-none" />
-                </svg>
-              </div>
+            <Link href="/" className="flex items-center space-x-2.5 group">
+              <Image
+                src="/image/icon-192.png"
+                alt={`Logo ${musholaData.name}`}
+                width={40}
+                height={40}
+                priority
+                className="w-10 h-10 rounded-xl object-cover shadow-md shadow-emerald-600/30 ring-1 ring-emerald-500/20 group-hover:scale-105 transition-transform duration-300"
+              />
               <div>
                 <span className="font-extrabold text-xl tracking-tight text-slate-900 group-hover:text-emerald-700 transition-colors">
                   {musholaData.name.split(" ")[0]}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Mail, Phone, MapPin, Heart } from "lucide-react";
 import { musholaData } from "@/config/musholaData";
 
@@ -11,22 +12,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
           {/* Brand Column */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center space-x-2 group">
-              <div className="w-9.5 h-9.5 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-md">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-4.5 h-4.5"
-                >
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                  <polygon points="12 2 13 5 16 5 14 7 15 10 12 8 9 10 10 7 8 5 11 5 12 2" className="fill-amber-400 stroke-none" />
-                </svg>
-              </div>
+            <Link href="/" className="flex items-center space-x-2.5 group">
+              <Image
+                src="/image/avatar-circle.png"
+                alt={`Emblem ${musholaData.name}`}
+                width={44}
+                height={44}
+                className="w-11 h-11 rounded-full object-contain shadow-md shadow-emerald-950/50 group-hover:scale-105 transition-transform duration-300"
+              />
               <div className="leading-tight">
                 <span className="font-extrabold text-lg text-white block">
                   {musholaData.name}
