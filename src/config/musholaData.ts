@@ -148,7 +148,7 @@ export const musholaData: MusholaConfig = {
       id: "prog-3",
       title: "TPQ Anak-Anak",
       schedule: "Senin - Kamis (16.00 - 17.00 WIB)",
-      speaker: "Sdri. Firli S.Ag.",
+      speaker: "Fyrlia Prasetyo Wibowo",
       description: "Pendidikan Al-Qur'an (Metode Iqro & Tilawati), hafalan surat pendek, doa harian, dan akhlak untuk anak usia 5-12 tahun.",
       category: "Pendidikan",
       icon: "GraduationCap"
