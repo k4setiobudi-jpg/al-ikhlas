@@ -16,6 +16,13 @@ export const metadata: Metadata = {
   title: "Mushola Al-Ikhlas - Menebar Sunnah, Membina Umat",
   description: "Website Resmi Mushola Al-Ikhlas. Menampilkan jadwal sholat live, agenda kajian, program keagamaan, transparansi keuangan, dan portal infaq online.",
   applicationName: "Mushola Al-Ikhlas",
+  icons: {
+    icon: [
+      { url: "/favicon.ico?v=2", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { url: "/image/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico?v=2",
+  },
   openGraph: {
     title: "Mushola Al-Ikhlas - Menebar Sunnah, Membina Umat",
     description: "Website Resmi Mushola Al-Ikhlas. Menampilkan jadwal sholat live, agenda kajian, program keagamaan, transparansi keuangan, dan portal infaq online.",
