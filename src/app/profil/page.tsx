@@ -50,10 +50,7 @@ export default function ProfilPage() {
           {/* Vision card */}
           <div className="glass-card p-8 sm:p-10 rounded-3xl border border-emerald-500/10 flex flex-col justify-between">
             <div>
-              <span className="w-12 h-12 rounded-2xl bg-emerald-100/80 flex items-center justify-center text-emerald-600 mb-6 font-bold shadow-sm">
-                V
-              </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 mb-4 tracking-tight">
+              <h2 className="inline-flex items-center px-5 py-2.5 rounded-2xl bg-emerald-100/80 border border-emerald-200/60 text-emerald-700 text-2xl font-extrabold mb-6 tracking-tight shadow-sm">
                 Visi Kami
               </h2>
               <p className="text-slate-600 text-base sm:text-lg leading-relaxed font-medium">
@@ -70,10 +67,7 @@ export default function ProfilPage() {
           {/* Mission card */}
           <div className="glass-card p-8 sm:p-10 rounded-3xl border border-amber-500/10 flex flex-col justify-between">
             <div>
-              <span className="w-12 h-12 rounded-2xl bg-amber-100/80 flex items-center justify-center text-amber-600 mb-6 font-bold shadow-sm">
-                M
-              </span>
-              <h2 className="text-2xl font-extrabold text-slate-900 mb-4 tracking-tight">
+              <h2 className="inline-flex items-center px-5 py-2.5 rounded-2xl bg-amber-100/80 border border-amber-200/60 text-amber-700 text-2xl font-extrabold mb-6 tracking-tight shadow-sm">
                 Misi Kami
               </h2>
               <ul className="space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed font-medium">

@@ -9,6 +9,82 @@ const SEMARANG_CITY_ID_V2 = "1433";
 const CACHE_KEY = "mushola_prayer_times_semarang";
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
+const HIJRI_MONTHS = [
+  "Muharam",
+  "Safar",
+  "Rabiulawal",
+  "Rabiulakhir",
+  "Jumadilawal",
+  "Jumadilakhir",
+  "Rajab",
+  "Syakban",
+  "Ramadan",
+  "Syawal",
+  "Zulkaidah",
+  "Zulhijah",
+] as const;
+
+const gregorianToHijriFallback = (gYear: number, gMonth: number, gDay: number) => {
+  const a = Math.floor((14 - gMonth) / 12);
+  const y = gYear + 4800 - a;
+  const m = gMonth + 12 * a - 3;
+  const jd =
+    gDay +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045;
+  const l = jd - 1948439 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  const l2 = l - 10631 * n + 354;
+  const j =
+    Math.floor((10985 - l2) / 5316) * Math.floor((50 * l2) / 17719) +
+    Math.floor(l2 / 5670) * Math.floor((43 * l2) / 15238);
+  const l3 =
+    l2 -
+    Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) -
+    Math.floor(j / 16) * Math.floor((15238 * j) / 43) +
+    29;
+  const month = Math.floor((24 * l3) / 709);
+  const day = l3 - Math.floor((709 * month) / 24);
+  const year = 30 * n + j - 30;
+  return { day, month, year };
+};
+
+const formatHijriDate = (date: Date): string => {
+  // Extract only numeric day/month/year so we never rely on mobile ICU/CLDR
+  // localized month names or era labels (which can misrender Rajab/H as Juli/SM).
+  for (const locale of ["en-u-ca-islamic-umalqura", "en-u-ca-islamic"]) {
+    try {
+      const formatter = new Intl.DateTimeFormat(locale, {
+        day: "numeric",
+        month: "numeric",
+        year: "numeric",
+        numberingSystem: "latn",
+        timeZone: "Asia/Jakarta",
+      });
+      if (!formatter.resolvedOptions().calendar.startsWith("islamic")) continue;
+
+      const parts = formatter.formatToParts(date);
+      const day = parseInt(parts.find((p) => p.type === "day")?.value ?? "", 10);
+      const month = parseInt(parts.find((p) => p.type === "month")?.value ?? "", 10);
+      const year = parseInt(parts.find((p) => p.type === "year")?.value ?? "", 10);
+
+      if (day >= 1 && day <= 30 && month >= 1 && month <= 12 && year > 0 && year < 1900) {
+        return `${day} ${HIJRI_MONTHS[month - 1]} ${year} H`;
+      }
+    } catch {
+      // Try next calendar locale or fall back to manual calculation
+    }
+  }
+
+  const [gYear, gMonth, gDay] = getJakartaDateKey(date).split("-").map(Number);
+  const { day, month, year } = gregorianToHijriFallback(gYear, gMonth, gDay);
+  return `${day} ${HIJRI_MONTHS[month - 1]} ${year} H`;
+};
+
 interface MyQuranJadwal {
   subuh?: string;
   terbit?: string;
@@ -202,16 +278,7 @@ export default function LivePrayerTimes() {
 
   const getHijriDate = () => {
     if (!time) return "...";
-    try {
-      return new Intl.DateTimeFormat("id-ID-u-ca-islamic", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Asia/Jakarta",
-      }).format(time);
-    } catch {
-      return "21 Rajab 1448 H";
-    }
+    return formatHijriDate(time);
   };
 
   return (
