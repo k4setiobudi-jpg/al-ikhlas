@@ -234,7 +234,7 @@ export default function ProfilPage() {
               key={index}
               className="bg-white rounded-2xl p-5 border border-slate-100 shadow-md shadow-slate-100/50 flex flex-col items-center text-center w-60 hover:shadow-xl hover:scale-[1.02] transition-all"
             >
-              <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-emerald-500/20 bg-emerald-50 shadow-inner flex items-center justify-center">
+              <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-emerald-500/20 bg-[radial-gradient(circle_at_50%_38%,_#077655_0%,_#054a38_100%)] shadow-inner flex items-center justify-center">
                 {dkm.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -243,7 +243,7 @@ export default function ProfilPage() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <Icons.User className="w-10 h-10 text-emerald-700/60" aria-label={dkm.name} />
+                  <Icons.User className="w-10 h-10 text-emerald-100/85" aria-label={dkm.name} />
                 )}
               </div>
               <h4 className="font-bold text-slate-800 line-clamp-1">{dkm.name}</h4>
