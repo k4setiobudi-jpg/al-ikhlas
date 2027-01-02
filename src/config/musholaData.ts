@@ -186,13 +186,13 @@ export const musholaData: MusholaConfig = {
     },
     {
       id: "fac-3",
-      name: "Kawasan Free WIFI",
-      description: "Akses internet nirkabel gratis berkecepatan tinggi untuk mendukung kegiatan dakwah, kajian digital, dan komunikasi jamaah.",
-      icon: "Wifi"
+      name: "Sarung & Mukenah Musafir",
+      description: "Tersedia sarung dan mukenah bersih serta harum yang siap dipinjamkan bagi musafir dan jamaah agar ibadah selalu nyaman.",
+      icon: "Shirt"
     },
     {
       id: "fac-4",
-      name: "Sound System Berkualitas Tinggi",
+      name: "Sound System Berkualitas",
       description: "Audio system modern di area dalam dan luar ruangan untuk menghasilkan kualitas suara adzan dan kajian yang jernih.",
       icon: "Volume2"
     }
